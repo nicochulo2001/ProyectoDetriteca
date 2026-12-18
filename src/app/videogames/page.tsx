@@ -1,34 +1,39 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
-import { AlbumPreview } from "@/context/MusicContext";
-import { AlbumCard } from "@/components/AlbumCard";
+import { getVideogames } from "@/lib/api";
+import { VideogamePreview } from "@/context/MusicContext";
+import { VideogameCard } from "@/components/VideogameCard";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMusic, faStar } from "@fortawesome/free-solid-svg-icons";
+import { faCompactDisc } from "@fortawesome/free-solid-svg-icons";
 
 const Home = () => {
   const router = useRouter();
 
-  const [albums, setAlbums] = useState<AlbumPreview[]>([]);
+  const [videogames, setVideogames] = useState<VideogamePreview[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [search, setSearch] = useState<string>("");
   const [finalSearch, setFinalSearch] = useState<string>("");
   const [cooldown, setCooldown] = useState(false);
 
-  const fetchAlbums = async (search: string) => {
+  const fetchVideogames = async (search: string) => {
     setLoading(true);
-    await api
-      .get(`https://itunes.apple.com/search?term=/${search}&entity=album&limit=20`)
-      .then((e) => setAlbums(e.data.results))
-      .catch((e) => {setError(`Error al obtener los datos: ${e}`);})
-      .finally(() => {setLoading(false);});
+    setError(null);
+
+    getVideogames(search)
+        .then((games) => setVideogames(games))
+        .catch((error) => {
+            setError(`Error al obtener los datos: ${error}`);
+        })
+        .finally(() => {
+            setLoading(false);
+        });
   };
 
   useEffect(() => {
-    fetchAlbums(finalSearch);
+    fetchVideogames(finalSearch);
   }, [finalSearch]);
 
   return (
@@ -57,21 +62,31 @@ const Home = () => {
           Search
         </button>
         <h1>
-          iTunes Search Engine
+          Proyecto Detriteca
         </h1>
         <button className="mainbutton" onClick={()=>{router.push("/");}}>
-          <FontAwesomeIcon icon={faMusic} />
+          <FontAwesomeIcon icon={faCompactDisc} />
           Main Menu
-        </button>
-        <button className="mainbutton" onClick={()=>{router.push("/favourites");}}>
-          <FontAwesomeIcon icon={faStar} /> 
-          Favoritos
         </button>
       </div>
       {loading && <h2>Loading...</h2>}
       {error && <h3>Error: {error}</h3>}
-      {!loading && albums?
-        albums.map((e, index) => <AlbumCard album={e.collectionName} artist={e.artistName} image={e.artworkUrl100} id={e.collectionId} key={index}></AlbumCard>) : <h3>Error: Search not Found</h3>}
+      {!loading && videogames.length > 0 ? (
+        <div className="videogame-grid">
+        {videogames.map((e) => (
+            <VideogameCard
+                titleEn={e.title.en}
+                titleEs={e.title.es}
+                platform={e.platform}
+                disc={e.disc}
+                id={e._id}
+                key={e._id}
+            />
+        ))}
+        </div>
+      ) : (
+          !loading && <h3>No videogames found</h3>
+      )}
     </div>
   );
 }

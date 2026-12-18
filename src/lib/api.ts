@@ -6,6 +6,16 @@ export const api = axios.create({
     timeout: 5000
 })
 
+export const getVideogames = async (search = "") => {
+    const response = await fetch(`/api/videogames?search=${encodeURIComponent(search)}`);
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch videogames");
+    }
+
+    return await response.json();
+};
+
 export const getAlbumByID = async (id: string) => {
     const response = await api.get<AlbumDetailVector>(`lookup?id=${id}`);
     return response.data.results[0];

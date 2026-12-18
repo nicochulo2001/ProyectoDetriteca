@@ -1,8 +1,10 @@
 "use client"
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCompactDisc, faStar } from "@fortawesome/free-solid-svg-icons";
+import { faCompactDisc, faStar, faFilm, faGamepad, faHeadphones, faMusic } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/navigation";
+
+
 
 export default function Home() {
 
@@ -11,15 +13,19 @@ export default function Home() {
   return (
     <div className="main">
       <h1>
-        iTunes Search Engine
+        Proyecto Detriteca
       </h1>
-      <button className="mainbutton" onClick={()=>{router.push("/albums");}}>
-        <FontAwesomeIcon icon={faCompactDisc} />
+      <button className="mainbutton">
+        <FontAwesomeIcon icon={faMusic} />
         Albums
       </button>
-      <button className="mainbutton" onClick={()=>{router.push("/favourites");}}>
-        <FontAwesomeIcon icon={faStar} /> 
-        Favoritos
+      <button className="mainbutton">
+        <FontAwesomeIcon icon={faFilm} /> 
+        Movies
+      </button>
+      <button className="mainbutton" onClick={()=>{router.push("/videogames");}}>
+        <FontAwesomeIcon icon={faGamepad} /> 
+        Videogames
       </button>
     </div>
   );
